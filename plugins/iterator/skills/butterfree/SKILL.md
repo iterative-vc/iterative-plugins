@@ -75,7 +75,8 @@ For each lead the person picks one or more:
 - **drop**: `drop_lead` with a reason (`not_a_fit`, `declined`, `disqualified`, `duplicate`,
   `unresponsive`, `program_paused`)
 
-Then offer the next 10 (`offset`).
+Then offer the next 10: query `queue=inbox` again from the start, since assigned and dropped leads
+have left it.
 
 ### 4. Read new applications
 

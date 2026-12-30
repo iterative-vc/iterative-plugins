@@ -14,10 +14,11 @@ Iterator with its MCP tools, and load them with ToolSearch ("Iterator") if they 
 
 ## The queue
 
-- `find_leads(lane=direct, needs_take_from=me)`: Porygon leads whose **current stage** has no
-  feedback from you. The console's Evaluate queue is the same at Reviewing,
-  `find_leads(lane=direct, queue=evaluate)`.
-- `$ARGUMENTS`, if given, narrows it: a company, a location, a stage, "the oldest three".
+- `find_leads(lane=direct, queue=evaluate)`: the console's Evaluate queue, Porygon leads at
+  Reviewing with no feedback from you.
+- `$ARGUMENTS`, if given, narrows it: a company, a location, "the oldest three". For a later stage
+  the person names, use `find_leads(lane=direct, stage=<that stage>, needs_take_from=me)`. Always
+  pass a stage with `needs_take_from`, or the inbox fills the queue.
 - Show the queue once as a compact table (company, founder, stage, why it is here), then work one
   lead at a time.
 
