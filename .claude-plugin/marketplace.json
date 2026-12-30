@@ -7,7 +7,7 @@
     {
       "name": "iterator",
       "source": "./plugins/iterator",
-      "description": "Iterator CRM in Claude: ask about deal flow and work its three pipelines, Porygon (SF direct deals), Butterfree (SF Fellowship) and SEA, with the sources, queues and feedback the console uses.",
+      "description": "Iterator CRM in Claude Code: ask about deal flow and work its three pipelines, Porygon (SF direct deals), Butterfree (SF Fellowship) and SEA, with the sources, queues and feedback the console uses.",
       "version": "0.5.0"
     }
   ]
