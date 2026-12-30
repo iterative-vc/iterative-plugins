@@ -37,6 +37,25 @@ Leads live in one `lead` table split by a **lane** column — know which lane a 
   `contacted` (we reached out) → `reviewing` (back-and-forth) → `diligence` (diligencing) →
   `committed` → `invested`; terminal: `passed` / `lost` / `no_allocation`.
 
+**Programs.** The cohort lane holds one pipeline per program. Every cohort call names `program`,
+else the server returns `program_required`:
+
+- **Butterfree**, the SF Fellowship: `program=sf-fellowship`. Said "Butterfree", "SF Fellowship",
+  "Fellowship" or "SF1". `/butterfree` is its working loop.
+- **SEA**, the Accelerator's recruiting: `program=accelerator`.
+
+A bare "SF" still means the direct lane (Porygon).
+
+**Lead score, one-liner, primary contact.**
+
+- The lead score is a number 1 to 5 a person gives. Claude records it as given, with
+  `update_lead(patch.lead_score)`, and never proposes one.
+- A person's one-liner is the line under their name: ours (`curated_one_liner`, written with
+  `update_person`) over the imported headline.
+- A Porygon lead's person is its primary contact, filled where the company has one current founder
+  and marked by `founder.is_primary_contact`. When a person names one, set it with
+  `update_lead(patch.primary_contact_id)`.
+
 **Action verbs:** **create** (add a lead, e.g. one that arrived by email), **assign**
 (pick up a `sourced` lead → `qualified`, you own it), **shortlist/unshortlist** (personal
 bookmark), **pass** (reject → terminal), **release** (return an owned lead to the pool).
