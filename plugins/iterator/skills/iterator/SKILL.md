@@ -115,7 +115,7 @@ and inbound by our content.
   `update_lead(patch.primary_contact_id)`.
 - **Programs** on a company (`YC S26`, `Speedrun SR007`) are its memberships. They sit beside the
   company's name and are not the lead's source. Where `get_company` returns `programs`,
-  `update_company`'s `programs` key adds or removes one.
+  `update_company`'s `programs` key adds or removes one when a person names it.
 
 ## Queues and the lead page
 

@@ -54,7 +54,7 @@ say so in words, as `2 shortlisted`. No long URLs in the batch.
 
 **`expand <n>`:** the whole lead from `get_lead`: the company, every founder, the one-liner, every
 signal, every launch with its post and video, and the quick takes. Show links as raw URLs (company
-site, each founder's `person.linkedin_url`, each launch post and `video_url`), not `[label](url)`.
+site, each founder's `person.linkedin_url`, each launch post and its `video_urls`), not `[label](url)`.
 Leave out what is missing.
 
 ## Discipline
