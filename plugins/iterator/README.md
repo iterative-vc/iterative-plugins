@@ -1,44 +1,40 @@
-# iterator - Iterative's deal flow in Claude Code
+# iterator - Iterative's deal flow in Claude
 
-This plugin connects Claude Code to the **Iterator CRM**. Ask about founders, companies, applications,
+This plugin connects Claude to the **Iterator CRM**. Ask about founders, companies, applications,
 partner feedback and the portfolio, and work the three pipelines, with answers from the live data.
 
 ## Install
 
-The plugin runs in Claude Code. Type these inside Claude Code, not in a terminal.
+**Everyone, in claude.ai:**
 
-1. Add the marketplace, once per computer:
+1. Open **Customize**, then **Plugins**, then **Add marketplace**.
+2. Enter `iterative-vc/iterative-plugins`. Choose **Connect GitHub** when asked. Your GitHub
+   account needs read access to the repo.
+3. Install **iterator**.
+4. Turn on **Sync automatically**.
 
-   ```
-   /plugin marketplace add iterative-vc/iterative-plugins
-   ```
+It then works in claude.ai, Claude Desktop and Cowork, and in Claude Code signed in with the same
+account, as `iterator@synced`.
 
-2. Install the plugin, at **User scope** so it works in every project:
+**Engineers, in a terminal:**
 
-   ```
-   /plugin install iterator@iterative
-   ```
+```
+claude plugin install iterator --marketplace iterative-vc/iterative-plugins
+```
 
-3. Run `/reload-plugins`, or restart Claude Code.
+**Then check the connection.** In Claude Code, run `/mcp`. Iterator should be listed once. If you
+see both `iterator` and `claude.ai Iterator`, turn off `claude.ai Iterator`.
 
 **Sign in.** The first time you ask Iterator something, a browser tab opens. Sign in with your
 **@iterative.vc** Google account. Access is limited to that domain, and you sign in once per
 computer. Running Claude Code on a remote machine takes one more step: see
 [Running Claude Code on a remote server](#running-claude-code-on-a-remote-server).
 
-**Check the connection.** Run `/mcp`. Iterator should be listed once. The Iterator connector may
-also be on in your claude.ai account, and then it shows twice, as `iterator` and
-`claude.ai Iterator`. Turn off `claude.ai Iterator`.
-
 ## Updates
 
-```
-/plugin marketplace update iterative
-/reload-plugins
-```
-
-Add `--force` to `/reload-plugins` if it asks, or restart Claude Code. Until you reload, you keep
-the version you started with.
+Sync automatically keeps it current. In Claude Code, an update applies after `/reload-plugins` (add
+`--force` if it asks) or a restart. On the engineer's install, run
+`/plugin marketplace update iterative` first.
 
 ## The skills
 

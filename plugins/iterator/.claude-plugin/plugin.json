@@ -2,7 +2,7 @@
   "name": "iterator",
   "displayName": "Iterator (Iterative CRM)",
   "version": "0.5.0",
-  "description": "Iterator, Iterative's CRM, in Claude Code: the Iterator MCP connection and the skills for its three pipelines - /iterator for deal-flow questions, /porygon for the SF direct deals, /butterfree for the SF Fellowship, /tinderate and /score for the Porygon inbox and feedback.",
+  "description": "Iterator, Iterative's CRM, in Claude: the Iterator MCP connection and the skills for its three pipelines - /iterator for deal-flow questions, /porygon for the SF direct deals, /butterfree for the SF Fellowship, /tinderate and /score for the Porygon inbox and feedback.",
   "author": {
     "name": "Iterative"
   },
