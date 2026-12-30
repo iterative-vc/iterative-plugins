@@ -28,7 +28,7 @@ applied    they submitted an application
 ```
 
 `dropped` is reachable from any open stage and always takes a reason. **Applied** is set by the
-application sync, so Claude never sets it. Past Applied, the application moves through the
+application sync, so Claude leaves it alone. Past Applied, the application moves through the
 program's own stages (first call, final interview, an outcome). Read those from the data:
 `get_lead`'s `journey.stages`, or `mcp.evaluation_stage` for the program, in `sort_order`.
 

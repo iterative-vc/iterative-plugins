@@ -1,100 +1,175 @@
 ---
 name: iterator
-description: Query the Iterator CRM (Iterative deal-flow / portfolio) via the Iterator MCP — founders, companies, applications, cohorts, partner feedback, leads, portfolio. Use for any question about Iterative's deal flow that should be answered from live CRM data rather than memory.
-argument-hint: <question about founders, companies, applications, cohorts, or partner feedback>
+description: Answer questions about Iterative's deal flow from the Iterator CRM - founders, companies, applications, cohorts, partner feedback, the portfolio and leads in all three pipelines (Porygon or SF leads, Butterfree or SF Fellowship or SF1, and the SEA pipeline). Use for "any new SF leads?", "what did partners say about Acme?", "who sourced Acme?", "how many outbound leads came from YC lists?", "SEA inbox", adding a lead or setting where a lead came from. Not for building Iterator itself (its code, specs, UI, components or migrations).
+argument-hint: <question about founders, companies, applications, leads, or partner feedback>
 ---
 
-You have access to the **Iterator MCP** — Iterative's CRM covering founders, companies,
-applications, cohorts, partner feedback, leads, and portfolio. Answer the question below
-using Iterator. **Do not answer from memory or guess** — query the live data.
+Answer from Iterator through its MCP tools, never from memory. Load them with ToolSearch if
+deferred. Three pipelines: Porygon = SF direct deals (lane=direct, and a bare 'SF' means Porygon).
+Butterfree = SF Fellowship (lane=cohort, program=sf-fellowship). SEA = Accelerator recruiting
+(lane=cohort, program=accelerator). Cohort calls always name program. Sources are five: inbound,
+outbound, referral, event, unknown. YC, Speedrun and Alliance are From, not sources. To set a source,
+pass the user's words as source_text and relay any needs_input question word for word. Say
+'feedback', never 'take'. Run /porygon, /butterfree or /iterator for the playbook.
 
-The full Iterator toolset (load all of these if they're deferred — don't limit yourself to
-`describe_schema`/`run_sql`):
+## The tools
 
-- **`describe_schema`** — the catalog of everything `run_sql` can read (relations, columns, joins).
-- **`run_sql`** — one read-only SELECT for ad-hoc analysis / aggregation / ranking.
-- **`search`** — cross-entity semantic/text search when you don't know the exact record.
-- **`journey`** — a company/founder's progression through the pipeline over time.
-- **`list_applications`**, **`list_companies`**, **`list_leads`**, **`list_people`** — filtered list
-  queries returning refs + totals (good for review-queue / directory-style questions).
-- **`get_application`**, **`get_company`**, **`get_lead`**, **`get_person`**, **`get_thread`** —
-  full detail for a single record (incl. LinkedIn threads).
+- `describe_schema`: the catalog `run_sql` reads (relations, columns, joins). Read it before SQL.
+- `run_sql`: one read-only SELECT, for counting, aggregating, ranking and joins.
+- `search`: find a record when you do not know its id.
+- `journey`: a company or founder's path through the pipelines over time.
+- `leads_summary`, `find_leads`: a pipeline's counts, and its leads by queue and filter.
+- `list_applications`, `list_companies`, `list_people`: filtered lists of refs with totals.
+- `get_lead`, `get_application`, `get_company`, `get_person`, `get_thread`: one record in full.
+- The write verbs, below. Each records you as the actor.
 
-Pick the narrowest tool that fits: `get_*`/`list_*`/`search`/`journey` for lookups and
-directory questions; `run_sql` for anything that counts, aggregates, ranks, or joins across
-entities.
+Pick the narrowest tool that fits. Use `run_sql` for what the lead tools cannot express.
 
-## Leads: two lanes
+## Pipelines
 
-Leads live in one `lead` table split by a **lane** column — know which lane a request means:
+Iterator has three pipelines. Say them as the console says them:
 
-- **cohort** — the recruiting / batch pipeline. Spoken as "cohort/batch leads",
-  "W27 / current cohort", "SEA leads" (SEA is a **geography** filter, not a lane).
-  Stages: `sourced → contacted → engaged → applying → applied` (terminal: `dropped`).
-- **direct** — the **SF direct-deals** pipeline, internally **porygon** (pod porygon).
-  Spoken as "SF", "SF leads", "SF pipeline", "porygon". Stages:
-  `sourced` (unclaimed inbox / triage) → `qualified` (claimed/shortlisted, owned) →
-  `contacted` (we reached out) → `reviewing` (back-and-forth) → `diligence` (diligencing) →
-  `committed` → `invested`; terminal: `passed` / `lost` / `no_allocation`.
+- **Porygon**, the SF direct deals: `lane=direct`. "SF", "SF leads" and "porygon" mean Porygon.
+  `/porygon` is its loop.
+- **Butterfree**, the SF Fellowship: `lane=cohort, program=sf-fellowship`. Said "Butterfree", "SF
+  Fellowship", "Fellowship" or "SF1". `/butterfree` is its loop.
+- **SEA**, the Accelerator's recruiting: `lane=cohort, program=accelerator`. Said "SEA", "the SEA
+  pipeline", "SEA inbox".
 
-**Programs.** The cohort lane holds one pipeline per program. Every cohort call names `program`,
-else the server returns `program_required`:
+Every cohort call names `program`, else the server returns `program_required`. SEA as a place is the
+`location` filter: "SEA founders in Porygon" is Porygon with `location=SEA`. The lane is a parameter,
+not a word to say to the person.
 
-- **Butterfree**, the SF Fellowship: `program=sf-fellowship`. Said "Butterfree", "SF Fellowship",
-  "Fellowship" or "SF1". `/butterfree` is its working loop.
-- **SEA**, the Accelerator's recruiting: `program=accelerator`.
+**Stages.**
 
-A bare "SF" still means the direct lane (Porygon).
+- Porygon: `sourced` (in the inbox, unowned) → `qualified` (someone owns it) → `contacted` →
+  `reviewing` → `diligence` → `committed` → `invested`. Ends: `passed`, `lost`, `no_allocation`.
+- Butterfree and SEA: `sourced` → `contacted` → `engaged` → `applying` → `applied`, and `dropped`
+  from any open stage. Applied is set by the application, and past it the application moves through
+  its program's own stages, read from the data.
 
-**Lead score, one-liner, primary contact.**
+## Sources
 
-- The lead score is a number 1 to 5 a person gives. Claude records it as given, with
-  `update_lead(patch.lead_score)`, and never proposes one.
-- A person's one-liner is the line under their name: ours (`curated_one_liner`, written with
+Each lead has one source of five: `inbound`, `outbound`, `referral`, `event`, `unknown`. Four
+questions, the first yes wins:
+
+1. Did someone vouch for or introduce them? **Referral.**
+2. Did we meet them at something? **Event.**
+3. Did we reach out first? **Outbound.**
+4. Did they come to us? **Inbound.**
+
+Then the other parts:
+
+- **From**: an outside org, a person, or both, only on outbound (whose list we worked) and referral
+  (who vouched). YC, Speedrun and Alliance are orgs in From, not sources.
+- **Channel**: the platform, under the source's own label.
+  - inbound, "Where they found us": `linkedin`, `x`, `social`, `email`, `search`, `ai_chat`,
+    `website`, `product`, `press`, `other`
+  - outbound, "How we reached them": `linkedin`, `x`, `social`, `email`, `other`
+  - event, "In person or online": `in_person`, `online`
+  - referral and unknown take none
+
+  Each channel's meaning is edited in Settings. Read it from `describe_schema` or the tool
+  descriptions, not from here.
+- **Campaign**: which of our efforts brought them. A campaign of kind `content` is our own content,
+  such as our posts. Someone else's post is not a campaign.
+- **Sourced by**: the staff member who found or worked the lead, key `source_found_by`. Staff are
+  not a source and not From.
+- `program`, `partner`, `other` and `content` are not sources. The server refuses them.
+
+Orgs, campaigns and people are edited in Iterator. Read them from the server.
+
+**Setting a source.** Pass the person's own words as `source_text` to `classify_source` (a dry
+read), `create_lead`, `update_lead` or `bulk_update_leads`. Let the server map the words to keys.
+
+- On `{status: 'needs_input', question, choices}`, nothing was written. Ask the question word for
+  word with its choices, then call again with the answer.
+- On `unknown_option`, offer the returned `options`. On `shape`, offer the returned `allowed`.
+- A part the person did not name stays empty. Make up no slug, campaign or person.
+
+**Reading a source.** `get_lead`'s `source_fields.sentence` is the one-line answer ("We emailed
+them, in the S26 Sales Nav - Stealth sequence"), and `source_fields` holds the parts, with Sourced by
+as `found_by`. The older `sourcing` block on `get_lead` carries the old codes, so read
+`source_fields`.
+
+**Filtering by source.** `find_leads` takes `source`, `source_org`, `source_channel`,
+`source_campaign`, `source_referrer`, `source_found_by` (`me`, `none` or a staff id) and
+`campaign_kind`, on a named pipeline. `source: 'yc'` finds YC's leads through the org.
+`leads_summary`'s `by_source_fields` counts the five sources, outbound and referral by From's org,
+and inbound by our content.
+
+## Words
+
+- **Feedback** is a person's scored evaluation of a lead or an application: "3 feedback, avg 3.7",
+  "needs your feedback". The tools' keys still say `take`, `takes` and `needs_take_from`. Read those
+  keys and say feedback.
+- **Quick takes** are Porygon's short attributed notes on a lead, the reasons given when shortlisting
+  (`shortlist_lead`'s note). They are not feedback.
+- **Sourced by**, for who found the lead.
+- **Lead score** is the one quality number, 1 to 5, shown beside the priority as `P0 | ★ 4.75`. A
+  person gives it, and Claude records it as given with `update_lead(patch.lead_score)`. Claude
+  proposes no score.
+- **One-liner**: the line under a person's name, ours (`curated_one_liner`, written with
   `update_person`) over the imported headline.
-- A Porygon lead's person is its primary contact, filled where the company has one current founder
-  and marked by `founder.is_primary_contact`. When a person names one, set it with
+- **Primary contact**: a Porygon lead's person, filled where the company has one current founder and
+  marked by `founder.is_primary_contact`. When a person names one, set it with
   `update_lead(patch.primary_contact_id)`.
+- **Programs** on a company (`YC S26`, `Speedrun SR007`) are its memberships. They sit beside the
+  company's name and are not the lead's source. Where `get_company` returns `programs`,
+  `update_company`'s `programs` key adds or removes one.
 
-**Action verbs:** **create** (add a lead, e.g. one that arrived by email), **assign**
-(pick up a `sourced` lead → `qualified`, you own it), **shortlist/unshortlist** (personal
-bookmark), **pass** (reject → terminal), **release** (return an owned lead to the pool).
+## Queues and the lead page
 
-**Sources:** each lead has a source — direct leads are mostly **YC** (`yc_intel`) plus
-**email**. New feeds are additional direct **sources**, not new lanes.
+A queue is the console's, passed as `find_leads(queue=...)`, so Claude and the console agree:
 
-**Phrase → intent:** "porygon leads in diligence" = direct lane, `stage = diligence`;
-"current cohort SEA leads" = cohort lane, current cohort, location SEA; "what's unclaimed" =
-direct lane, `stage = sourced`, `owner = none`.
+- **Porygon**: `inbox` (sourced, no lead score yet), `shortlist` (sourced, scored 3 or higher, not
+  yet on your shortlist), `assign` (shortlisted by someone, no owner), `evaluate` (at reviewing,
+  missing your feedback), `pipeline`, `owned_by_me`, `my_shortlist`, `watching`, `unassigned`,
+  `history`
+- **Butterfree and SEA**: `inbox`, `follow_ups`, `application_inbox`, `pipeline`, `owned_by_me`,
+  `unassigned`, `history`, `evaluate`. Matches is `list_intake_reviews`, and Transfer review is
+  `list_transfer_reviews`.
 
-To work leads, orient with a pipeline **summary**, then **explore** filtered by lane + stage
-+ owner (me/none/name) + shortlist + source + geography + "new since last import", then
-**act** with the verbs — via the Iterator **lead tools** (`find_leads` / `leads_summary` /
-`create_lead` / `get_lead`, all live); use `run_sql` for the founder-LinkedIn join
-(`person.linkedin_url`) or aggregation those can't express. `/porygon` is the dedicated SF
-working loop.
+Each lead has one lead page, in every pipeline. Read it with `get_lead`. For what the page's Related
+module shows, walk `get_person` and `get_company`.
 
-Lead rows are **big** (nested `signals` / `launches` / company / founder) — never echo the
-raw JSON. Render each lead as a **compact card**: a leading `[STAGE]` tag, then
-`Company — Founder`, a one-liner from the tagline if any, a meta line (`source (+ YC id) ·
-owner or unclaimed · industry · location`), and the strongest **Signal:** on its own line —
-blank line between leads. Default ~10 and offer to narrow if there are more; pull full detail
-(`get_lead`) only for a named lead. A pipeline that just imported can be hundreds of leads,
-so lead with the **summary**, not a dump.
+**Butterfree's review is in Iterator.** The Airtable form only collects answers, synced every 15
+minutes. The application moves through its program's stages with `move_application_stage`, once a
+person says so, and a rejection takes a reason.
 
-Workflow:
+**Scoring** goes through `submit_feedback`, given the lead or the application. Record only the
+scores a person gives.
 
-1. **Load the tools if needed.** The Iterator tools may be deferred. If they aren't already
-   available, load them (e.g. `ToolSearch` for "Iterator", which surfaces the full set above).
-2. **Call `describe_schema` before writing SQL.** Table names and join paths are grant-driven
-   and not guessable. The schema is large — read it in chunks or via a subagent rather than
-   dumping it inline.
-3. **Use `run_sql` for any counting, aggregation, or ranking.** Use the base tables
-   (`application`, `company`, `cohort`, `feedback`, `person`, `profile`) for custom aggregation;
-   use the `*_directory` / `*_active` projections only for their pre-derived flags
-   (`is_portfolio`, `has_applied`, `avg_recommendation`, …). Remember "active cohort" means
-   `cohort.status = 'recruiting'`, never a name match.
-4. **Report clearly.** When the answer involves partner feedback, name **who** gave it and
-   show **all stages** (inbox_review / first_interview / final_interview), not just the latest.
+## Verbs
+
+- **create**: `create_lead`, with `source_text` for where they came from
+- **assign** / **release**: `assign_lead`, `release_lead`
+- **shortlist** / **unshortlist** (Porygon, a personal mark with an optional quick take)
+- **pass** (Porygon) / **drop** (Butterfree and SEA, with a reason)
+- **restage**: `restage_lead`, and `move_application_stage` past Applied
+- **priority**, **lead score**, **source**, **tags**: `update_lead`
+- **feedback**: `submit_feedback`
+- **log an interaction** (`log_lead_interaction`) or **add a note** (`add_lead_note`)
+
+## Rendering
+
+Lead rows are large. Show none as raw JSON. A list is a compact table of at most 10, with a count of
+the rest: company, founder, stage, owner or unassigned, the signal pill (`P0 | ★ 4.75`), and the
+strongest signal. Pull `get_lead` only for a named lead. Show URLs raw, not as `[label](url)`, and
+only in the single-lead view.
+
+## Workflow
+
+1. **Load the tools** with ToolSearch ("Iterator") if they are deferred.
+2. **Orient** a lead question with `leads_summary` on the pipeline, then explore with `find_leads`,
+   then act with the verbs.
+3. **Read `describe_schema` before SQL.** Table names and joins are not guessable. It is large, so
+   read it in parts or through a subagent.
+4. **Use `run_sql` for counting, aggregating and ranking.** Use the base tables (`application`,
+   `company`, `cohort`, `feedback`, `person`, `profile`, `lead`) for custom aggregation, and the
+   `*_directory` and `*_active` projections for their derived flags (`is_portfolio`, `has_applied`,
+   `avg_recommendation`). The active cohort is `cohort.status = 'recruiting'`, not a name match.
+5. **Name who gave each piece of feedback**, and show every checkpoint the application has feedback
+   at, not only the latest.
 
 Question: $ARGUMENTS
