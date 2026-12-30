@@ -1,6 +1,6 @@
 ---
 name: iterator
-description: Answer questions about Iterative's deal flow from the Iterator CRM - founders, companies, applications, cohorts, partner feedback, the portfolio and leads in all three pipelines (Porygon or SF leads, Butterfree or SF Fellowship or SF1, and the SEA pipeline). Use for "any new SF leads?", "what did partners say about Acme?", "who sourced Acme?", "how many outbound leads came from YC lists?", "SEA inbox", adding a lead or setting where a lead came from. Not for building Iterator itself (its code, specs, UI, components or migrations).
+description: Answer questions about Iterative's deal flow from the Iterator CRM - founders, companies, applications, cohorts, partner feedback, the portfolio and leads in all three pipelines (Porygon or SF leads, Butterfree or SF Fellowship or SF1, and the SEA pipeline). Use for "any new SF leads?", "what did partners say about Acme?", "who sourced Acme?", "how many outbound leads came from YC lists?", "SEA inbox", adding a lead or setting where a lead came from. Not for building Iterator itself (its code, specs, design, build order, UI, components or migrations).
 argument-hint: <question about founders, companies, applications, leads, or partner feedback>
 ---
 
@@ -89,8 +89,7 @@ read), `create_lead`, `update_lead` or `bulk_update_leads`. Let the server map t
 
 **Reading a source.** `get_lead`'s `source_fields.sentence` is the one-line answer ("We emailed
 them, in the S26 Sales Nav - Stealth sequence"), and `source_fields` holds the parts, with Sourced by
-as `found_by`. The older `sourcing` block on `get_lead` carries the old codes, so read
-`source_fields`.
+as `found_by`. Read `source_fields`, not `sourcing`.
 
 **Filtering by source.** `find_leads` takes `source`, `source_org`, `source_channel`,
 `source_campaign`, `source_referrer`, `source_found_by` (`me`, `none` or a staff id) and

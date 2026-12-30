@@ -1,6 +1,6 @@
 ---
 name: butterfree
-description: Work Butterfree, the SF Fellowship recruiting pipeline, in Iterator. Use when someone says Butterfree, SF Fellowship, Fellowship or SF1, or asks about Fellowship leads, follow-ups due, the Fellowship inbox, new applications, Matches, transfer review or moving an applicant to first call, final interview or rejected. A bare "SF" means Porygon, the SF direct deals, so use /porygon for that. Not for building Iterator itself (code, specs, UI or migrations).
+description: Work Butterfree, the SF Fellowship recruiting pipeline, in Iterator. Use when someone says Butterfree, SF Fellowship, Fellowship or SF1, or asks about Fellowship leads, follow-ups due, the Fellowship inbox, new applications, Matches, transfer review or moving an applicant to first call, final interview or rejected. A bare "SF" means Porygon, the SF direct deals, so use /porygon for that. Not for building Iterator itself (its code, specs, design, build order, UI, components or migrations).
 argument-hint: <what to do - "follow-ups due", "triage inbox">
 ---
 
@@ -92,8 +92,8 @@ lead.
 
 `list_intake_reviews(program=sf-fellowship)`: form submissions whose email and LinkedIn point at two
 different people. Show the submitted details beside each candidate. The person picks a candidate or
-someone new, and Claude calls `resolve_intake_record` with that `person_id`, or with none for
-someone new.
+someone new, and Claude calls `resolve_intake_record(intake_record_id, person_id)`, leaving out
+`person_id` for someone new.
 
 ### 6. Evaluate
 

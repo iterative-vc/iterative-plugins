@@ -3,14 +3,6 @@
 This plugin connects Claude to the **Iterator CRM**. Ask about founders, companies, applications,
 partner feedback and the portfolio, and work the three pipelines, with answers from the live data.
 
-| Skill | What it does |
-|---|---|
-| `/iterator` | Any question about deal flow, and the full playbook |
-| `/porygon` | Porygon, the SF direct deals: orient, explore, act |
-| `/butterfree` | Butterfree, the SF Fellowship: follow-ups, the inbox, applications, Evaluate |
-| `/tinderate` | Triage the Porygon inbox 10 at a time |
-| `/score` | Give your feedback on the Porygon leads waiting on you |
-
 ## Install
 
 **Everyone, in claude.ai:**
@@ -43,6 +35,16 @@ computer. Running Claude Code on a remote machine takes one more step: see
 Sync automatically keeps it current. In Claude Code, an update applies after `/reload-plugins` (add
 `--force` if it asks) or a restart. On the engineer's install, run
 `/plugin marketplace update iterative` first.
+
+## The skills
+
+| Skill | What it does |
+|---|---|
+| `/iterator` | Any question about deal flow, and the full playbook |
+| `/porygon` | Porygon, the SF direct deals: orient, explore, act |
+| `/butterfree` | Butterfree, the SF Fellowship: follow-ups, the inbox, applications, Evaluate |
+| `/tinderate` | Triage the Porygon inbox 10 at a time |
+| `/score` | Give your feedback on the Porygon leads waiting on you |
 
 ## Three pipelines
 
@@ -131,7 +133,8 @@ evidence first, then asks the rubric one axis at a time:
 - **Evidence**: Proof points so far
 - **Overall**: Would I invest? (`1 strong reject` to `5 strong invest`)
 
-You answer in prose. It proposes a number and a note for each, and files nothing until you say yes.
+You answer in prose and give the number. It drafts the note for each, and files nothing until you say
+yes.
 On a 3 to 5 it asks for the reason to invest. Feedback is per stage, so a lead comes back for fresh
 feedback when it moves on.
 

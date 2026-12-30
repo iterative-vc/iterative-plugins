@@ -1,6 +1,6 @@
 ---
 name: porygon
-description: Work Porygon, the SF direct-deals pipeline, in Iterator. Use when someone says Porygon, SF, SF leads, the SF pipeline or SF deals, or asks what is in the SF inbox, shortlist or diligence, to add an SF lead, or to assign, shortlist, pass, release, prioritize, score or log a call on one. Not for building Iterator itself (code, specs, UI or migrations).
+description: Work Porygon, the SF direct-deals pipeline, in Iterator. Use when someone says Porygon, SF, SF leads, the SF pipeline or SF deals, or asks what is in the SF inbox, shortlist or diligence, to add an SF lead, or to assign, shortlist, pass, release, prioritize, score or log a call on one. Not for building Iterator itself (its code, specs, design, build order, UI, components or migrations).
 argument-hint: <what to do - "leads in diligence", "the inbox", "assign this one to me">
 ---
 
@@ -35,7 +35,7 @@ Ends: `passed`, `lost`, `no_allocation`. A shortlist is a personal mark, not a s
 - `evaluate`: at reviewing, missing your feedback
 - `pipeline`, `owned_by_me`, `my_shortlist`, `watching`, `unassigned`, `history`
 
-`inbox` and `shortlist` come back in the server's order (`sort=priority`).
+For `inbox` and `shortlist`, pass `sort=priority`.
 
 ## Verbs
 

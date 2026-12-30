@@ -36,10 +36,11 @@ For each axis in order:
 
 1. Ask the question.
 2. Read the 1, 3 and 5 anchors.
-3. Let them answer in prose.
-4. Propose the number and a drafted note, and get a yes before moving on.
+3. Let them answer in prose, and ask for their number.
+4. Draft the note from what they said, read it back with their number, and get a yes before moving
+   on.
 
-Pick no number yourself. One axis per turn.
+The number is always theirs. One axis per turn.
 
 ### 3. File it
 
