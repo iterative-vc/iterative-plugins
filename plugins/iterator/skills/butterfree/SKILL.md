@@ -85,12 +85,48 @@ person says First call, Final interview, Reject with a reason, or Withdrawn, and
 `move_application_stage` with the application's id and the stage slug read from the data. A
 rejection takes `reason`: `not_a_fit`, `cant_do_program`, or `other` with a `note`.
 
+When the person gives scores, record them as in Evaluate (step 6), with `submit_feedback` and the
+lead.
+
 ### 5. Matches
 
 `list_intake_reviews(program=sf-fellowship)`: form submissions whose email and LinkedIn point at two
 different people. Show the submitted details beside each candidate. The person picks a candidate or
 someone new, and Claude calls `resolve_intake_record` with that `person_id`, or with none for
 someone new.
+
+### 6. Evaluate
+
+`find_leads(lane=cohort, program=sf-fellowship, queue=evaluate)`: the finalists still missing the
+person's feedback. One at a time:
+
+1. `get_lead`, and summarize the application against the program's rubric (`rubric` on the lead:
+   each axis's label, prompt and scale). Show the summary before asking for any score.
+2. The person gives a score for each axis and the overall. Claude records only the numbers they
+   give, with their reasons as the notes.
+3. `submit_feedback` with:
+   - `lead_id`, and `expected_application_id` set to `get_lead`'s `application.id`
+   - `founder_score`, `market_score`, `evidence_score` (the axis labeled Evidence) and
+     `recommendation_score`, all four required, each with an optional note (`founder_note`,
+     `market_note`, `evidence_note`)
+   - `comments` and `red_flags` when they say them
+
+   Butterfree's feedback has no reason to invest, investment lane or recording.
+
+An older application the person names is scored by its id: `submit_feedback(application_id=...)`
+in place of `lead_id`.
+
+Branch on the error name:
+
+- `application_changed`: the founder applied again since you read the lead. Read it again and ask
+  before scoring.
+- `no_application`: the lead has no application yet, so there is nothing to score.
+- `not_a_checkpoint`: the application is decided, so it takes no more feedback.
+- `missing_score` and `bad_score` name the `field`. `stale_write` means someone edited it since you
+  read it, so read it again.
+
+Filing again at the same checkpoint edits the person's feedback in place. Say so before you
+overwrite.
 
 ### 7. Transfer review
 
