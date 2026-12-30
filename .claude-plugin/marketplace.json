@@ -7,8 +7,8 @@
     {
       "name": "iterator",
       "source": "./plugins/iterator",
-      "description": "Iterator CRM access from Claude Code: bundles the Iterator MCP connection, /iterator + /porygon slash commands (incl. the two-lane cohort vs SF/direct lead model), and a keyword nudge so Claude reaches for the CRM when it should.",
-      "version": "0.4.0"
+      "description": "Iterator CRM in Claude: ask about deal flow and work its three pipelines, Porygon (SF direct deals), Butterfree (SF Fellowship) and SEA, with the sources, queues and feedback the console uses.",
+      "version": "0.5.0"
     }
   ]
 }

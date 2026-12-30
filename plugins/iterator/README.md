@@ -1,309 +1,190 @@
-# iterator — deal flow & the SF pipeline, in plain English
+# iterator - Iterative's deal flow in Claude
 
-This add-on connects Claude Code to the **Iterator CRM**. Two things you get:
+This plugin connects Claude to the **Iterator CRM**. Ask about founders, companies, applications,
+partner feedback and the portfolio, and work the three pipelines, with answers from the live data.
 
-- **Ask about deal flow** — founders, companies, applications, cohorts, partner feedback,
-  the portfolio — and get answers from the live data instead of Claude guessing. → `/iterator`
-- **Work the SF direct-deals lead pipeline** (internally **porygon**) — triage the inbox,
-  see what's in diligence, claim and pass on deals. → `/porygon`
+## Install
 
-## Set it up
+**Everyone, in claude.ai:**
 
-Everything here is typed **inside Claude Code**, not a terminal.
+1. Open **Customize**, then **Plugins**, then **Add marketplace**.
+2. Enter `iterative-vc/iterative-plugins`. Choose **Connect GitHub** when asked. Your GitHub
+   account needs read access to the repo.
+3. Install **iterator**.
+4. Turn on **Sync automatically**.
 
-**1. Add the collection** (once per machine):
+It then works in claude.ai, Claude Desktop and Cowork, and in Claude Code signed in with the same
+account, as `iterator@synced`.
+
+**Engineers, in a terminal:**
 
 ```
-/plugin marketplace add iterative-vc/iterative-plugins
+claude plugin install iterator --marketplace iterative-vc/iterative-plugins
 ```
 
-**2. Install the plugin:**
+**Then check the connection.** In Claude Code, run `/mcp`. Iterator should be listed once. If you
+see both `iterator` and `claude.ai Iterator`, turn off `claude.ai Iterator`.
+
+**Sign in.** The first time you ask Iterator something, a browser tab opens. Sign in with your
+**@iterative.vc** Google account. Access is limited to that domain, and you sign in once per
+computer. Running Claude Code on a remote machine takes one more step: see
+[Running Claude Code on a remote server](#running-claude-code-on-a-remote-server).
+
+## Updates
+
+Sync automatically keeps it current. In Claude Code, an update applies after `/reload-plugins` (add
+`--force` if it asks) or a restart. On the engineer's install, run
+`/plugin marketplace update iterative` first.
+
+## The skills
+
+| Skill | What it does |
+|---|---|
+| `/iterator` | Any question about deal flow, and the full playbook |
+| `/porygon` | Porygon, the SF direct deals: orient, explore, act |
+| `/butterfree` | Butterfree, the SF Fellowship: follow-ups, the inbox, applications, Evaluate |
+| `/tinderate` | Triage the Porygon inbox 10 at a time |
+| `/score` | Give your feedback on the Porygon leads waiting on you |
+
+## Three pipelines
+
+| Say | Pipeline | What it is |
+|---|---|---|
+| "Porygon", "SF", "SF leads" | **Porygon** | The SF direct deals |
+| "Butterfree", "SF Fellowship", "Fellowship", "SF1" | **Butterfree** | The SF Fellowship's recruiting |
+| "SEA", "the SEA pipeline" | **SEA** | The Accelerator's recruiting |
+
+A bare "SF" means Porygon. "SEA founders in Porygon" is Porygon filtered by location.
+
+## Where a lead came from
+
+Each lead has one source of five: **inbound**, **outbound**, **referral**, **event** or
+**unknown**. YC, Speedrun and Alliance are not sources. They are **From**: whose list we worked
+(outbound) or who vouched (referral). A lead also has a **channel**, a **campaign** when one of our
+efforts brought them, and **Sourced by**, the teammate who found it.
+
+Say it in your own words and Claude passes them to Iterator, which works out the parts. When it
+cannot tell, Claude asks you Iterator's question:
 
 ```
-/plugin install iterator@iterative
+add Acme (acme.ai) as an SF lead, the founder emailed me
+we cold-emailed her off the YC W26 list
+Dana at Alliance intro'd them
+met him at Investor Founder Night
+she found us through Sam's post
 ```
 
-When it asks *where* to install, choose **User scope** ("install for yourself across all
-projects") — Iterator is a CRM you'll want from any project, not just one repo.
+Ask where a lead came from and you get one line, such as "We emailed them, in the S26 Sales Nav -
+Stealth sequence".
 
-**3. Restart Claude Code** so it loads.
+## Examples
 
-## Signing in
-
-The first time you ask Iterator something, a browser tab opens. Sign in with your
-**@iterative.vc** Google account — access is restricted to that domain, so a personal address
-will be turned away. This happens **once per computer**. After that it just works.
-
-(On a remote/headless box the browser step needs one extra move — see
-[Running Claude Code on a remote server](#running-claude-code-on-a-remote-server).)
-
-## 1. Ask about deal flow — `/iterator`
-
-Put `/iterator` in front of a question, or just ask normally (see
-[the nudge](#it-usually-knows-when-to-check) below):
-
+_Deal flow_
 ```
 /iterator how many companies applied to the current cohort?
-/iterator what did partners say about <company>?
-/iterator which companies applied more than once and still got in?
-/iterator show me the highest-rated applications we passed on
-/iterator summarize <partner>'s feedback style over the last 10 reviews
-/iterator which portfolio companies came through the SF pipeline?
-/iterator show <founder>'s journey from lead to today
+/iterator what did partners say about Acme?
+/iterator who gave feedback on Acme?
+/iterator which portfolio companies came through Porygon?
+/iterator how many outbound leads came from YC lists this month?
+/iterator which leads did our content bring in?
+/iterator leads I sourced
 ```
 
-## 2. Work the SF lead pipeline — `/porygon`
-
-`/porygon` is the **SF direct-deals** working loop.
-
-**Two lanes.** Leads split into two pipelines, and it matters which one you mean:
-
-- **cohort** — the recruiting / batch pipeline (applications for a cohort). Spoken as
-  "cohort/batch leads", "W27 / current cohort", "SEA leads" (SEA is a location filter here,
-  not a separate pipeline).
-- **direct** — the **SF direct-deals** pipeline, aka **porygon** / pod porygon. Spoken as
-  "SF", "SF leads", "the SF pipeline", "porygon".
-
-`/porygon` drives the **direct / SF** lane. `/iterator` covers both lanes plus the rest of
-the CRM.
-
-**The SF stages**, start to finish:
-
-```
-sourced → qualified → contacted → reviewing → diligence → committed → invested
-```
-
-`sourced` = unclaimed, sitting in the inbox. `qualified` = someone claimed it and owns it.
-Then it moves through `contacted` → `reviewing` → `diligence` → `committed` → `invested`.
-Dead ends: **passed** / **lost** / **no_allocation**.
-
-**The things you do to a lead** (just say them):
-
-- **create** — add a lead (e.g. one that arrived by email)
-- **assign** — claim a `sourced` lead → it becomes `qualified` and you own it
-- **shortlist / unshortlist** — a personal bookmark (doesn't move the stage)
-- **pass** — reject it (→ a dead end)
-- **release** — hand an owned lead back to the unclaimed pool
-
-**Where leads come from** (the *source*): today SF leads are mostly **YC**, plus the odd
-**email** lead. New feeds show up as new sources, not new lanes.
-
-**Examples** — a Monday on the pod, a fresh batch of YC leads just landed:
-
-_Orient_
+_Porygon_
 ```
 /porygon
-/porygon what came in since the last import
-/porygon break the inbox down by industry
-/porygon how many untriaged leads carry a real signal
-```
-
-_Triage the unclaimed inbox_
-```
-/porygon what's unclaimed
-/porygon top unclaimed leads by launch votes
-/porygon unclaimed B2B leads that raised recently
-/porygon the SEA cluster in the current inbox
-```
-
-_Explore_
-```
 /porygon SF leads in diligence
-/porygon everything past first contact (contacted → committed)
-/porygon leads owned by Jordan
-/porygon anything with a $10M+ raise signal
-/porygon healthcare leads in reviewing or diligence
+/porygon SEA founders in the SF inbox
+/porygon assign the Acme lead to me
+/porygon set Acme to P1, score 4
+/porygon Porygon leads still needing my feedback
+/porygon log a 30 minute call with Sam at Acme
 ```
 
-_Act (the verbs)_
+_Butterfree_
 ```
-/porygon assign the Tasklet lead to me
-/porygon shortlist RonanRx
-/porygon pass on the ones with no signal and a tiny team
-/porygon release the Billow lead back to the pool
-/porygon a founder emailed me — add Acme (acme.ai) as an SF lead, source email
-```
-
-_Your queue / drill in_
-```
-/porygon my leads in diligence
-/porygon my shortlist
-/porygon anything of mine gone stale — no movement in 2 weeks
-/porygon full detail on Tasklet
+/butterfree
+/butterfree SF1 follow-ups due
+/butterfree triage the inbox
+/butterfree new applications
+/butterfree move Dana to first call
+/butterfree reject the three Fellowship applicants with no product, not a fit
 ```
 
-The usual rhythm is **orient → explore → act**: start with a summary of what's in each stage,
-narrow down (by stage, owner, source, location, "new since last import"…), then act with the
-verbs above.
-
-### Blitz the inbox — `/tinderate`
-
-When a fresh batch lands and you just want to clear the unclaimed inbox, `/tinderate` is a
-swipe-through triage session for the **SF (direct) `sourced`** leads — the ones nobody owns yet.
-
-**How it works.** It shows you **10 leads at a time as a table**, and you act by number:
-
-- **Ordering** — **shortlisted-by-anyone first** (leads a teammate already flagged lead the
-  queue), then the strongest by signal, rank, and launch votes. Stable, so `next` never repeats.
-- **You reply with actions** — `assign 3` (claim it → it becomes yours), `shortlist 7`,
-  `pass 2 5` (reject), `expand 4` (see one in full), or `next` for the next 10. Mix them:
-  `assign 1 · pass 4 6 · next`.
-- **The queue is live** — anything you assign or pass drops out, so `next 10` is always the
-  current unclaimed set. It shrinks as you go; you're done when it's empty.
-
-**The batch is a scannable table** — company (linked to its site), founder (LinkedIn), focus,
-top signal, and launch (votes → post, ▶ → video), all clickable:
-
+_SEA_
 ```
-| # | Company | Founder    | Focus         | Top signal          | Launch      |
-|---|---------|------------|---------------|--------------------|-------------|
-| 1 ★2 | Tasklet | Andrew Lee | B2B · SF      | $20M raise ($175M) | 39▲ · ▶     |
-| 2 | Clara   | G. Favvas  | Healthcare · SF | $12M seed        | 11▲         |
+/iterator SEA inbox
+/iterator SEA follow-ups due
 ```
 
-(The `★2` means two people have shortlisted it — that's why it's near the top.) Want the full
-picture on one — all founders, every launch, all signals? `expand 1` opens the full card.
+### Triage the Porygon inbox: `/tinderate`
 
-**Narrow the queue** by passing criteria — it still shows 10 at a time, shortlisted-first,
-within your filter:
+`/tinderate` shows the Porygon inbox, sourced leads with no lead score yet, **10 at a time** as a
+table in the server's order. Reply by number: `assign 3`, `shortlist 7`, `pass 2 5`,
+`score 4 3`, `expand 1`, or `next`. Add criteria to narrow it: `/tinderate SEA founders`.
 
-```
-/tinderate                        # the whole unclaimed inbox
-/tinderate SEA founders           # just the SEA cluster
-/tinderate B2B with a raise signal
-/tinderate healthcare, 100+ launch votes
-```
+### Give your feedback: `/score`
 
-You start `/tinderate` deliberately (it won't fire on its own), and it only ever shows 10
-rows a turn — it never dumps the whole inbox.
+`/score` walks the Porygon leads still waiting on your feedback, one at a time. It shows the
+evidence first, then asks the rubric one axis at a time:
 
-### Score the ones waiting on you — `/score`
+- **Founder**: How insightful / formidable does team seem
+- **Market**: How much total pain, why now, who else?
+- **Evidence**: Proof points so far
+- **Overall**: Would I invest? (`1 strong reject` to `5 strong invest`)
 
-One stage later than `/tinderate`: `/score` walks the SF leads that are **already in play and
-still need your take**, one at a time, and writes the evaluation for you.
+You answer in prose and give the number. It drafts the note for each, and files nothing until you say
+yes.
+On a 3 to 5 it asks for the reason to invest. Feedback is per stage, so a lead comes back for fresh
+feedback when it moves on.
 
-It's a **coached interview**, not a form. For each lead it shows you the **evidence first** —
-founders, launch, signals, the recent thread — and only then asks the rubric, one axis at a time:
-
-- **Founder** — how insightful / formidable does team seem
-- **Market** — how much total pain, why now, who else?
-- **Idea** — their answer, how much it relieves the pain
-- **Evidence** — proof points so far
-- **Overall** — would I invest? (`1 strong reject` → `5 strong invest`)
-
-You answer in **plain prose**; it reads you the 1 · 3 · 5 anchors, proposes a number *and* a
-drafted note back, and files nothing until you confirm. Then it hands you the console link so you
-can eyeball what landed. **There's no neutral score** — 1–2 is a reject, 3–5 is an invest, so an
-unsure reviewer has to lean. Notes are optional but they're the point: that's where "couldn't
-really assess this" gets said.
-
-A take is **per stage** — scoring a lead at `reviewing` doesn't cover it once it moves to
-`diligence`; it comes back around for a fresh take. Re-scoring the same lead at the same stage
-**edits your take in place** (there's no version history), and it'll say so before overwriting.
-
-```
-/score                            # everything waiting on you
-/score just Aster                 # one company
-/score the oldest three
-/score SEA only
-```
-
-Like `/tinderate`, you start `/score` deliberately — it won't fire on its own. It writes real
-partner judgments, so a stray invocation would file a real evaluation.
-
-
-## It usually knows when to check
-
-You don't have to prefix everything. When a question *sounds* like a CRM or lead question —
-"how's deal flow this batch?", "any new SF leads?", "what's in porygon?" — Claude gets a quiet
-reminder to check Iterator rather than answer from memory, and usually does the right thing on
-its own. The slash commands (`/iterator`, `/porygon`) just make it explicit and load
-the full playbook.
+`/tinderate` and `/score` run only when you type them.
 
 ## How it answers
 
-Two house rules are built in, so you don't have to ask:
-
-- **Partner feedback always names who said it** — not just "the feedback was positive."
-- **All review stages are shown** (inbox review, first interview, final interview), not only
-  the most recent one.
-
-If Claude ever gives you a number without saying where it came from, ask it to show the query.
-It's reading real records and can always show its work.
+- Feedback names who gave it, at every checkpoint.
+- A lead's priority and score read as `P0 | ★ 4.75`. Claude records a score only when you give the
+  number.
+- Claude says "feedback" for a scored evaluation and "Quick takes" for Porygon's short shortlist
+  notes.
 
 ## If something isn't working
 
-- **Claude answers without checking the CRM** — say "use Iterator" explicitly, or start with
-  `/iterator` / `/porygon`.
-- **Sign-in fails** — it must be your `@iterative.vc` account.
-- **`/iterator` or `/porygon` isn't recognized** — restart Claude Code after installing.
-- **A fix or new command isn't showing up** — you're still on the version you launched with.
-  Run `/plugin marketplace update iterative` then `/reload-plugins` (add `--force` if it asks,
-  or just restart). Updates on disk don't apply to the running session until you reload.
-- **It says it can't find a table or field** — the CRM's structure changes; ask it to re-check
-  the schema and try again.
+- **Claude answers without checking the CRM**: say "use Iterator", or start with `/iterator`.
+- **Sign-in fails**: use your `@iterative.vc` account.
+- **A skill isn't recognized, or a fix isn't there**: reload with `/reload-plugins`, or restart.
+- **Iterator shows twice in `/mcp`**: turn off `claude.ai Iterator`.
 
 ---
 
 ## Under the hood
 
-**Components**
-
-- **`.mcp.json`** — direct HTTPS connection to the Iterator MCP server (`type: http`,
-  a Supabase edge function). OAuth is per-user and gated to `iterative.vc` emails; no
-  credentials are stored here.
-- **`skills/iterator/SKILL.md`** — the `/iterator <question>` command. Carries the full
-  toolset guidance and the **two-lane leads model** (cohort vs direct/SF), and enforces:
-  load tools → `describe_schema` → the Iterator tools / `run_sql`, answer from live data, and
-  (per house style) name who gave feedback and show all stages.
-- **`skills/porygon/SKILL.md`** — the SF direct-deals (porygon) working loop: the direct-lane
-  stages, the action verbs, sources, and the orient→explore→act flow.
-- **`skills/tinderate/SKILL.md`** — a triage loop over the unclaimed `sourced` inbox: 10
-  full-detail cards at a time, shortlisted-first, then assign / shortlist / pass and `next`.
-  Manual-only (`disable-model-invocation: true`) — you start a tinderate session deliberately.
-- **`skills/score/SKILL.md`** — the evaluate loop, one pipeline stage after tinderate: walks the
-  Direct leads that still need a take from you, shows the dossier **before** asking anything, then
-  coaches the founder / market / idea / evidence / recommendation rubric one axis at a time and
-  files it with `submit_lead_feedback`. Rubric copy is **verbatim** — a contract test in the app
-  repo pins those strings across the console, the DB column comments, and here. Manual-only: it
-  writes real partner judgments.
-- These ship as **skills** (not `commands/`) so each works both bare (`/porygon`) and
-  namespaced (`/iterator:porygon`); a plain command only registers the namespaced form. Both
-  are **model-invocable** — Claude can reach for them on its own when a question fits their
-  `description` (e.g. "how's the SF pipeline?"), as well as when you type them.
-- **`hooks/hooks.json`** + **`scripts/iterator-nudge.sh`** — a `UserPromptSubmit` hook that
-  injects a reminder to use Iterator when a prompt looks like a CRM / deal-flow / **lead**
-  question (it matches lead / SF / porygon vocabulary too), and hands Claude the lane model.
-
-**Query conventions** (baked into the commands)
-
-- `describe_schema` first — join paths and enum values are grant-driven and not guessable.
-- Prefer the Iterator **lead tools** for lead work; use `run_sql` for counting / aggregation /
-  ranking the tools can't express. Base tables for custom aggregation, `*_directory` /
-  `*_active` projections for pre-derived flags.
-- "Active cohort" = `cohort.status = 'recruiting'`, never a name match.
-- Leads live in one `lead` table split by a `lane` column (`cohort` vs `direct`); the SF lane
-  is `direct`. Founder LinkedIn is on `person.linkedin_url` (join `lead → person` on
-  `primary_contact_id`) — populated for ~all direct leads. Partner feedback lives one row per
-  `partner × stage × application`; join `feedback → profile → person` to resolve a partner's name.
-
-> **Lead tools.** `find_leads` / `leads_summary` / `create_lead` / `get_lead` are live in prod.
-> `run_sql` covers what they can't express — the founder-LinkedIn join, or custom aggregation.
+- **`.mcp.json`**: the HTTPS connection to the Iterator MCP server, a Supabase edge function. Sign-in
+  is per person and limited to `iterative.vc` emails. No credentials are stored here.
+- **`skills/iterator/SKILL.md`**: the playbook: the three pipelines, the source model, the words,
+  the queues and the verbs.
+- **`skills/porygon/SKILL.md`**, **`skills/butterfree/SKILL.md`**: each pipeline's working loop.
+- **`skills/tinderate/SKILL.md`**, **`skills/score/SKILL.md`**: the inbox triage and the feedback
+  loop. Manual only (`disable-model-invocation: true`), since they write real calls.
+- The skills' `description` lines carry the phrases that load them, so Claude reaches for Iterator
+  on a deal-flow question without a prompt hook.
+- The rubric copy in `/score` matches the console word for word. A contract test in the app repo
+  pins it.
 
 ### Running Claude Code on a remote server
 
 This only applies when Claude Code runs somewhere other than the machine with your browser.
 
 Claude Code receives the OAuth code on a **local** callback listener at
-`http://localhost:3118/callback`. "localhost" means the machine running Claude Code — so if you
+`http://localhost:3118/callback`. "localhost" means the machine running Claude Code, so if you
 open the auth URL in your laptop's browser while CC runs on a remote box, the redirect lands on
 the wrong machine and the login never completes. Pick whichever fits:
 
-**1. VS Code / Cursor Remote-SSH** — nothing to do. Port forwarding is automatic; run Claude
+**1. VS Code / Cursor Remote-SSH**: nothing to do. Port forwarding is automatic; run Claude
 Code in the integrated terminal and authenticate normally. Easiest option if you already work
 this way.
 
-**2. SSH tunnel** — the plain-CLI answer. The callback port is fixed at 3118:
+**2. SSH tunnel**: the plain-CLI answer. The callback port is fixed at 3118:
 
 ```bash
 ssh -t -L 3118:localhost:3118 you@devbox
@@ -311,20 +192,20 @@ ssh -t -L 3118:localhost:3118 you@devbox
 
 Then use Iterator inside that session and authenticate as usual. (`-t` matters: the auth prompt
 needs a real TTY.) Already connected without the tunnel? Press `~C` on a fresh line and type
-`-L 3118:localhost:3118` — the callback only fires after you approve in the browser, so adding
+`-L 3118:localhost:3118`. The callback only fires after you approve in the browser, so adding
 it mid-flow works.
 
-**3. Complete the callback by hand** — no tunnel required. Let the redirect fail in your
+**3. Complete the callback by hand**: no tunnel required. Let the redirect fail in your
 laptop's browser, copy the full URL out of the address bar, and run this on the remote box:
 
 ```bash
 curl "http://localhost:3118/callback?code=...&state=..."
 ```
 
-The waiting listener picks it up. Move quickly — authorization codes are single-use and expire
+The waiting listener picks it up. Move quickly: authorization codes are single-use and expire
 in about a minute.
 
-**4. Copy the credential** — authenticate once on your laptop, then copy the `iterator` entry
+**4. Copy the credential**: authenticate once on your laptop, then copy the `iterator` entry
 under `mcpOAuth` in `~/.claude/.credentials.json` across. No browser needed on the remote at
 all. You are moving a live credential, so `scp` it rather than pasting it anywhere, and keep
 the file at mode `600`.
@@ -332,6 +213,6 @@ the file at mode `600`.
 > **`claude mcp login --no-browser` does not work against this server.** The flag exists for
 > exactly this case, but as of Claude Code 2.1.237 it builds OAuth URLs from the domain root
 > (`/authorize`, `/register`) instead of the endpoints the server advertises under
-> `/auth/v1/oauth/*` — our issuer sits at a subpath, and the path gets dropped. Both requests
+> `/auth/v1/oauth/*`. Our issuer sits at a subpath, and the path gets dropped. Both requests
 > return 404. There is no client-side override: `authorizationUrl` / `tokenUrl` in `.mcp.json`
 > are silently ignored. Upstream: anthropics/claude-code#80731 and #85897.
